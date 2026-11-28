@@ -12,4 +12,4 @@ launchctl bootout "$DOMAIN/$LEGACY_LABEL" 2>/dev/null || true
 rm -f "$PLIST"
 rm -f "$LEGACY_PLIST"
 
-echo "Removed ToolServ login item: $PLIST"
+echo "Removed Auto Service login item: $PLIST"

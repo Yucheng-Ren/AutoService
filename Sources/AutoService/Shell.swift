@@ -14,7 +14,7 @@ enum Shell {
 
         let fileManager = FileManager.default
         let captureDirectory = fileManager.temporaryDirectory
-            .appendingPathComponent("toolserv-command-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("autoservice-command-\(UUID().uuidString)", isDirectory: true)
         let stdoutURL = captureDirectory.appendingPathComponent("stdout")
         let stderrURL = captureDirectory.appendingPathComponent("stderr")
 

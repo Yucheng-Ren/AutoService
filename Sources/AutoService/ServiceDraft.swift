@@ -29,6 +29,10 @@ struct ServiceDraft: Equatable {
     }
 
     func makeService(id: String) throws -> ServiceDefinition {
+        try makeService(id: id, environment: parsedEnvironment())
+    }
+
+    func makeService(id: String, environment: [String: String]) throws -> ServiceDefinition {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedCommand = command.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedDirectory = workingDirectory.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -72,7 +76,7 @@ struct ServiceDraft: Equatable {
             autoStart: autoStart,
             keepAlive: keepAlive,
             port: parsedPort,
-            environment: try parsedEnvironment()
+            environment: environment
         )
     }
 

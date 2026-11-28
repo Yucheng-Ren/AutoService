@@ -16,7 +16,7 @@ struct ServiceDefinition: Codable, Identifiable, Hashable, Sendable {
     var port: Int?
     var environment: [String: String]
 
-    enum CodingKeys: String, CodingKey {
+    enum CodingKeys: String, CodingKey, CaseIterable {
         case id
         case name
         case command
