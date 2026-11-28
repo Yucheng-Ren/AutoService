@@ -20,18 +20,6 @@ final class ServiceStore: ObservableObject {
     private var timer: Timer?
     private var didStart = false
 
-    static func menuBarSystemImage(for runtimes: [String: ServiceRuntime]) -> String {
-        if runtimes.values.contains(where: { if case .failed = $0.state { true } else { false } }) {
-            return "exclamationmark.triangle"
-        }
-
-        if runtimes.values.contains(where: { $0.state.isActive }) {
-            return "bolt.horizontal.circle.fill"
-        }
-
-        return "bolt.horizontal.circle"
-    }
-
     var activeCount: Int {
         runtimes.values.filter { $0.state.isActive }.count
     }

@@ -377,7 +377,7 @@ struct LaunchdServiceManager: Sendable {
         var cwdCache: [Int: String?] = [:]
 
         for snapshot in snapshots where commandLineMatches(snapshot.command, command: command) {
-            guard !isToolServProcess(snapshot.command) else {
+            guard !isManagerProcess(snapshot.command) else {
                 continue
             }
 
@@ -740,8 +740,11 @@ struct LaunchdServiceManager: Sendable {
             output.contains("Bad request")
     }
 
-    private func isToolServProcess(_ command: String) -> Bool {
-        command.contains("/ToolServ.app/Contents/MacOS/ToolServ") ||
+    private func isManagerProcess(_ command: String) -> Bool {
+        command.contains("/Auto Service.app/Contents/MacOS/AutoService") ||
+            command.contains("/debug/AutoService") ||
+            command.contains("/release/AutoService") ||
+            command.contains("/ToolServ.app/Contents/MacOS/ToolServ") ||
             command.contains(".build/debug/ToolServ") ||
             command.contains(".build/release/ToolServ")
     }

@@ -3,20 +3,20 @@
 import PackageDescription
 
 let package = Package(
-    name: "ToolServ",
+    name: "AutoService",
     platforms: [
         .macOS(.v13)
     ],
     products: [
-        .executable(name: "ToolServ", targets: ["ToolServ"])
+        .executable(name: "AutoService", targets: ["AutoService"])
     ],
     targets: [
         .executableTarget(
-            name: "ToolServ"
+            name: "AutoService"
         ),
         .testTarget(
-            name: "ToolServTests",
-            dependencies: ["ToolServ"]
+            name: "AutoServiceTests",
+            dependencies: ["AutoService"]
         )
     ]
 )

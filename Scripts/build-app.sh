@@ -2,7 +2,8 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-APP_NAME="ToolServ"
+APP_NAME="Auto Service"
+EXECUTABLE="AutoService"
 BUNDLE_ID="com.toolserv.app"
 VERSION="0.1.0"
 BUILD="1"
@@ -11,21 +12,22 @@ APP="$DIST/$APP_NAME.app"
 CONTENTS="$APP/Contents"
 MACOS="$CONTENTS/MacOS"
 RESOURCES="$CONTENTS/Resources"
-BIN="$ROOT/.build/release/$APP_NAME"
-ICON_SOURCE="$ROOT/ToolServ.png"
+BIN="$ROOT/.build/release/$EXECUTABLE"
+ICON_SOURCE="$ROOT/AutoService.png"
 ICONSET="$DIST/$APP_NAME.iconset"
 ICON_FILE="$RESOURCES/$APP_NAME.icns"
 
 cd "$ROOT"
-swift build -c release --product "$APP_NAME"
+swift build -c release --product "$EXECUTABLE"
 
 rm -rf "$APP"
 mkdir -p "$MACOS" "$RESOURCES"
 
-cp "$BIN" "$MACOS/$APP_NAME"
-chmod 755 "$MACOS/$APP_NAME"
+cp "$BIN" "$MACOS/$EXECUTABLE"
+chmod 755 "$MACOS/$EXECUTABLE"
 mkdir -p "$CONTENTS/Helpers"
-ln -s "../MacOS/$APP_NAME" "$CONTENTS/Helpers/toolserv"
+ln -s "../MacOS/$EXECUTABLE" "$CONTENTS/Helpers/autoservice"
+ln -s "../MacOS/$EXECUTABLE" "$CONTENTS/Helpers/toolserv"
 
 if [[ -f "$ICON_SOURCE" ]]; then
   rm -rf "$ICONSET"
@@ -56,7 +58,7 @@ cat > "$CONTENTS/Info.plist" <<PLIST
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
   <key>CFBundleExecutable</key>
-  <string>$APP_NAME</string>
+  <string>$EXECUTABLE</string>
   <key>CFBundleIdentifier</key>
   <string>$BUNDLE_ID</string>
   <key>CFBundleInfoDictionaryVersion</key>

@@ -164,7 +164,7 @@ private struct HoverTooltipModifier: ViewModifier {
 }
 
 private enum HoverTooltipCoordinateSpace {
-    static let name = "ToolServHoverTooltipCoordinateSpace"
+    static let name = "AutoServiceHoverTooltipCoordinateSpace"
 }
 
 private struct HoverTooltipFramePreferenceKey: PreferenceKey {
@@ -176,7 +176,7 @@ private struct HoverTooltipFramePreferenceKey: PreferenceKey {
 }
 
 extension View {
-    func toolServTooltipCoordinateSpace() -> some View {
+    func autoServiceTooltipCoordinateSpace() -> some View {
         coordinateSpace(name: HoverTooltipCoordinateSpace.name)
     }
 }

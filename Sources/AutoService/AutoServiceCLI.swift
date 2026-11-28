@@ -1,21 +1,21 @@
 import Foundation
 
-struct ToolServCLI {
+struct AutoServiceCLI {
     var repository = ServiceRepository()
 
     static let help = """
-    ToolServ manages local macOS development services.
+    Auto Service manages local macOS development services.
 
-    toolserv apply [FILE|-]          Create or patch one service from JSON (default: stdin)
-    toolserv status [ID] [--json]    Show state, PID and endpoint for one or all services
-    toolserv start|stop|restart ID   Control a registered service
-    toolserv logs ID                 Show the last 80 lines of stdout and stderr
+    autoservice apply [FILE|-]          Create or patch one service from JSON (default: stdin)
+    autoservice status [ID] [--json]    Show state, PID and endpoint for one or all services
+    autoservice start|stop|restart ID   Control a registered service
+    autoservice logs ID                 Show the last 80 lines of stdout and stderr
 
     Example (run from the project directory):
-      echo '{"id":"web","command":"npm run dev","workingDirectory":".","port":5173}' | toolserv apply
-      toolserv start web
-      toolserv status web --json
-      echo '{"id":"web","autoStart":true}' | toolserv apply
+      echo '{"id":"web","command":"npm run dev","workingDirectory":".","port":5173}' | autoservice apply
+      autoservice start web
+      autoservice status web --json
+      echo '{"id":"web","autoStart":true}' | autoservice apply
 
     Fields: id, name, command, workingDirectory, pythonVirtualEnv, port, endpointURL,
             autoStart, keepAlive, environment (an object of string values).
@@ -32,7 +32,7 @@ struct ToolServCLI {
         case "help", "--help", "-h":
             print(Self.help)
         case "apply":
-            guard args.count <= 1 else { throw ServiceError("Usage: toolserv apply [FILE|-]") }
+            guard args.count <= 1 else { throw ServiceError("Usage: autoservice apply [FILE|-]") }
             let input: Data
             if let file = args.first, file != "-" {
                 input = try Data(contentsOf: URL(fileURLWithPath: file))
@@ -46,7 +46,7 @@ struct ToolServCLI {
             let json = args.contains("--json")
             let ids = args.filter { $0 != "--json" }
             guard ids.count <= 1, args.count == ids.count + (json ? 1 : 0) else {
-                throw ServiceError("Usage: toolserv status [ID] [--json]")
+                throw ServiceError("Usage: autoservice status [ID] [--json]")
             }
             let services = try repository.list()
             let selected = try ids.first.map { [try ServiceRepository.find($0, in: services)] } ?? services
@@ -59,12 +59,12 @@ struct ToolServCLI {
             }
         case "start", "stop", "restart":
             guard args.count == 1, let action = ServiceAction(rawValue: command) else {
-                throw ServiceError("Usage: toolserv \(command) ID")
+                throw ServiceError("Usage: autoservice \(command) ID")
             }
             try repository.perform(action, id: args[0])
             try printJSON(["id": args[0], "action": command])
         case "logs":
-            guard args.count == 1 else { throw ServiceError("Usage: toolserv logs ID") }
+            guard args.count == 1 else { throw ServiceError("Usage: autoservice logs ID") }
             let service = try ServiceRepository.find(args[0], in: repository.list())
             let logs = repository.manager.logURLs(for: service)
             for (label, url) in [("stdout", logs.stdout), ("stderr", logs.stderr)] {
@@ -74,7 +74,7 @@ struct ToolServCLI {
                 guard result.exitCode == 0 else { throw ServiceError(result.stderr) }
                 print(result.stdout, terminator: result.stdout.hasSuffix("\n") ? "" : "\n")
             }
-        default: throw ServiceError("Unknown command '\(command)'. Run toolserv --help.")
+        default: throw ServiceError("Unknown command '\(command)'. Run autoservice --help.")
         }
     }
 

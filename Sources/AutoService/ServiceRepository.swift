@@ -119,7 +119,7 @@ struct ServiceRepository: Sendable {
             case .start, .restart, .stop:
                 let state = manager.state(for: service)
                 if state.isExternal {
-                    throw ServiceError("\(id) is running outside ToolServ.")
+                    throw ServiceError("\(id) is running outside Auto Service.")
                 }
                 if action == .start && state.isActive { return }
                 if action == .stop {
