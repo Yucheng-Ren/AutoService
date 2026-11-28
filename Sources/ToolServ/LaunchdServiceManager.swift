@@ -3,6 +3,8 @@ import AppKit
 import Foundation
 
 struct LaunchdServiceManager: Sendable {
+    var homeDirectory = FileManager.default.homeDirectoryForCurrentUser
+
     var fileManager: FileManager {
         FileManager.default
     }
@@ -12,11 +14,11 @@ struct LaunchdServiceManager: Sendable {
     }
 
     var supportDirectory: URL {
-        fileManager.homeDirectoryForCurrentUser.appendingPathComponent(".toolserv", isDirectory: true)
+        homeDirectory.appendingPathComponent(".toolserv", isDirectory: true)
     }
 
     var legacySupportDirectory: URL {
-        fileManager.homeDirectoryForCurrentUser.appendingPathComponent(".toolsev", isDirectory: true)
+        homeDirectory.appendingPathComponent(".toolsev", isDirectory: true)
     }
 
     var configURL: URL {
@@ -32,7 +34,7 @@ struct LaunchdServiceManager: Sendable {
     }
 
     var launchAgentsDirectory: URL {
-        fileManager.homeDirectoryForCurrentUser
+        homeDirectory
             .appendingPathComponent("Library", isDirectory: true)
             .appendingPathComponent("LaunchAgents", isDirectory: true)
     }
@@ -69,6 +71,10 @@ struct LaunchdServiceManager: Sendable {
                 endpointURL: endpointURL(for: service, state: state, snapshots: snapshots)
             )
         }
+    }
+
+    func state(for service: ServiceDefinition) -> ServiceState {
+        status(for: service, snapshots: processSnapshots())
     }
 
     private func status(
@@ -180,6 +186,12 @@ struct LaunchdServiceManager: Sendable {
         NSWorkspace.shared.open(logsDirectory)
     }
 
+    func logURLs(for service: ServiceDefinition) -> (stdout: URL, stderr: URL) {
+        let stem = sanitize(service.id)
+        return (logsDirectory.appendingPathComponent("\(stem).out.log"),
+                logsDirectory.appendingPathComponent("\(stem).err.log"))
+    }
+
     private func writePlist(for service: ServiceDefinition) throws -> URL {
         try fileManager.createDirectory(at: launchAgentsDirectory, withIntermediateDirectories: true)
         try fileManager.createDirectory(at: logsDirectory, withIntermediateDirectories: true)
@@ -188,8 +200,7 @@ struct LaunchdServiceManager: Sendable {
         let runnerURL = try writeRunnerScript()
         let workingDirectory = resolveWorkingDirectory(service.workingDirectory)
         let pythonVirtualEnv = resolveOptionalPath(service.pythonVirtualEnv, relativeTo: workingDirectory) ?? ""
-        let outLog = logsDirectory.appendingPathComponent("\(sanitize(service.id)).out.log").path
-        let errLog = logsDirectory.appendingPathComponent("\(sanitize(service.id)).err.log").path
+        let logs = logURLs(for: service)
 
         var plist: [String: Any] = [
             "Label": label(for: service),
@@ -202,8 +213,8 @@ struct LaunchdServiceManager: Sendable {
             "WorkingDirectory": workingDirectory,
             "RunAtLoad": service.autoStart,
             "KeepAlive": service.keepAlive,
-            "StandardOutPath": outLog,
-            "StandardErrorPath": errLog,
+            "StandardOutPath": logs.stdout.path,
+            "StandardErrorPath": logs.stderr.path,
             "ProcessType": "Interactive"
         ]
 
@@ -213,7 +224,7 @@ struct LaunchdServiceManager: Sendable {
             // and include common locations for tools installed outside the venv.
             let inherited = ProcessInfo.processInfo.environment["PATH"] ?? "/usr/bin:/bin:/usr/sbin:/sbin"
             var paths = inherited.components(separatedBy: ":")
-            let localBin = fileManager.homeDirectoryForCurrentUser.appendingPathComponent(".local/bin").path
+            let localBin = homeDirectory.appendingPathComponent(".local/bin").path
             for directory in [localBin, "/opt/homebrew/bin", "/usr/local/bin"] where !paths.contains(directory) {
                 paths.append(directory)
             }
@@ -237,8 +248,6 @@ struct LaunchdServiceManager: Sendable {
         try fileManager.createDirectory(at: supportDirectory, withIntermediateDirectories: true)
         try fileManager.createDirectory(at: logsDirectory, withIntermediateDirectories: true)
         try fileManager.createDirectory(at: binDirectory, withIntermediateDirectories: true)
-        _ = try writeRunnerScript()
-        try ensureConfigExists()
     }
 
     private func writeRunnerScript() throws -> URL {
@@ -295,15 +304,15 @@ struct LaunchdServiceManager: Sendable {
 
     private func resolveWorkingDirectory(_ rawPath: String?) -> String {
         guard let rawPath, !rawPath.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            return fileManager.homeDirectoryForCurrentUser.path
+            return homeDirectory.path
         }
 
         if rawPath == "~" {
-            return fileManager.homeDirectoryForCurrentUser.path
+            return homeDirectory.path
         }
 
         if rawPath.hasPrefix("~/") {
-            return fileManager.homeDirectoryForCurrentUser
+            return homeDirectory
                 .appendingPathComponent(String(rawPath.dropFirst(2)))
                 .path
         }
@@ -319,11 +328,11 @@ struct LaunchdServiceManager: Sendable {
         let path = rawPath.trimmingCharacters(in: .whitespacesAndNewlines)
 
         if path == "~" {
-            return fileManager.homeDirectoryForCurrentUser.path
+            return homeDirectory.path
         }
 
         if path.hasPrefix("~/") {
-            return fileManager.homeDirectoryForCurrentUser
+            return homeDirectory
                 .appendingPathComponent(String(path.dropFirst(2)))
                 .path
         }

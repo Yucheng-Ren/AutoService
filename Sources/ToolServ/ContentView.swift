@@ -78,7 +78,6 @@ struct ContentView: View {
             .hoverTip("Add a local service")
 
             Button {
-                store.loadConfig()
                 store.refresh()
             } label: {
                 Image(systemName: "arrow.clockwise")
@@ -180,12 +179,12 @@ struct ContentView: View {
     }
 
     private func showAddService() {
-        editor = ServiceEditorState(originalID: nil, draft: ServiceDraft())
+        editor = ServiceEditorState(original: nil, draft: ServiceDraft())
         editorError = nil
     }
 
     private func showEditService(_ service: ServiceDefinition) {
-        editor = ServiceEditorState(originalID: service.id, draft: ServiceDraft(service: service))
+        editor = ServiceEditorState(original: service, draft: ServiceDraft(service: service))
         editorError = nil
     }
 
@@ -200,7 +199,7 @@ struct ContentView: View {
         }
 
         do {
-            try store.saveDraft(editor.draft, replacing: editor.originalID)
+            try store.saveDraft(editor.draft, replacing: editor.original)
             closeEditor()
         } catch {
             editorError = error.localizedDescription
@@ -391,10 +390,10 @@ struct ServiceRow: View {
 
 struct ServiceEditorState: Identifiable, Equatable {
     let id = UUID()
-    var originalID: String?
+    var original: ServiceDefinition?
     var draft: ServiceDraft
 
     var title: String {
-        originalID == nil ? "Add Service" : "Edit Service"
+        original == nil ? "Add Service" : "Edit Service"
     }
 }

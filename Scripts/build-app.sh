@@ -24,6 +24,8 @@ mkdir -p "$MACOS" "$RESOURCES"
 
 cp "$BIN" "$MACOS/$APP_NAME"
 chmod 755 "$MACOS/$APP_NAME"
+mkdir -p "$CONTENTS/Helpers"
+ln -s "../MacOS/$APP_NAME" "$CONTENTS/Helpers/toolserv"
 
 if [[ -f "$ICON_SOURCE" ]]; then
   rm -rf "$ICONSET"

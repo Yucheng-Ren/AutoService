@@ -5,6 +5,18 @@ import SwiftUI
 @main
 enum ToolServApp {
     @MainActor static func main() {
+        var arguments = Array(CommandLine.arguments.dropFirst())
+        let executable = URL(fileURLWithPath: CommandLine.arguments[0]).lastPathComponent
+        if executable == "toolserv" || arguments.first == "--cli" {
+            if arguments.first == "--cli" { arguments.removeFirst() }
+            do {
+                try ToolServCLI().run(arguments)
+            } catch {
+                FileHandle.standardError.write(Data("toolserv: \(error.localizedDescription)\n".utf8))
+                exit(EXIT_FAILURE)
+            }
+            return
+        }
         let app = NSApplication.shared
         let delegate = AppDelegate()
         app.delegate = delegate

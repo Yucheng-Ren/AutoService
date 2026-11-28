@@ -9,7 +9,12 @@ final class ServiceStore: ObservableObject {
     @Published private(set) var isBusy = false
     @Published var message: String?
 
-    let manager = LaunchdServiceManager()
+    let repository: ServiceRepository
+    var manager: LaunchdServiceManager { repository.manager }
+
+    init(repository: ServiceRepository = ServiceRepository()) {
+        self.repository = repository
+    }
 
     private var refreshTask: Task<Void, Never>?
     private var timer: Timer?
@@ -37,7 +42,6 @@ final class ServiceStore: ObservableObject {
         }
 
         didStart = true
-        loadConfig()
         refresh()
         timer = Timer.scheduledTimer(withTimeInterval: 4, repeats: true) { [weak self] _ in
             Task { @MainActor in
@@ -48,25 +52,17 @@ final class ServiceStore: ObservableObject {
 
     func loadConfig() {
         do {
-            try manager.ensureConfigExists()
-            let data = try Data(contentsOf: manager.configURL)
-            let decoder = JSONDecoder()
-
-            if let file = try? decoder.decode(ServiceConfigFile.self, from: data) {
-                services = file.services
-            } else {
-                services = try decoder.decode([ServiceDefinition].self, from: data)
-            }
-
-            message = services.isEmpty ? "No services configured." : nil
+            let latest = try repository.list()
+            if services != latest { services = latest }
+            if message?.hasPrefix("Config error:") == true { message = nil }
         } catch {
             services = []
-            runtimes = [:]
             message = "Config error: \(error.localizedDescription)"
         }
     }
 
     func refresh() {
+        loadConfig()
         refreshTask?.cancel()
 
         let servicesSnapshot = services
@@ -86,100 +82,42 @@ final class ServiceStore: ObservableObject {
     }
 
     func startService(_ service: ServiceDefinition) {
-        let manager = manager
-        runAction("Started \(service.name).") {
-            try manager.start(service)
-        }
+        perform(.start, service, "Started \(service.name).")
     }
 
     func stopService(_ service: ServiceDefinition) {
-        let manager = manager
-        runAction("Stopped \(service.name).") {
-            try manager.stop(service)
-        }
+        perform(.stop, service, "Stopped \(service.name).")
     }
 
     func restartService(_ service: ServiceDefinition) {
-        let manager = manager
-        runAction("Restarted \(service.name).") {
-            try manager.restart(service)
-        }
+        perform(.restart, service, "Restarted \(service.name).")
     }
 
     @discardableResult
-    func saveDraft(_ draft: ServiceDraft, replacing originalID: String?) throws -> ServiceDefinition {
-        let id = originalID ?? ServiceID.uniqueID(
-            for: draft.name,
-            existingIDs: Set(services.map(\.id))
-        )
-        let service = try draft.makeService(id: id)
-        var nextServices = services
-
-        if let originalID {
-            guard let index = nextServices.firstIndex(where: { $0.id == originalID }) else {
-                throw ServiceStoreError.serviceNotFound
-            }
-
-            nextServices[index] = service
-        } else {
-            nextServices.append(service)
-        }
-
-        try persistServices(nextServices)
-        services = nextServices
-
+    func saveDraft(_ draft: ServiceDraft, replacing original: ServiceDefinition?) throws -> ServiceDefinition {
+        defer { refresh() }
         do {
-            try manager.install(service)
+            let service = try repository.saveDraft(draft, replacing: original)
             message = "Saved \(service.name)."
-        } catch {
-            message = "Saved \(service.name), but LaunchAgent update failed: \(error.localizedDescription)"
+            return service
+        } catch let failure as InstallationFailure {
+            message = failure.localizedDescription
+            return failure.service
         }
-
-        refresh()
-        return service
     }
 
     func deleteService(_ service: ServiceDefinition) {
-        guard !isBusy else {
-            return
-        }
-
-        let nextServices = services.filter { $0.id != service.id }
-        let manager = manager
-
-        do {
-            try persistServices(nextServices)
-            services = nextServices
-            runtimes[service.id] = nil
-        } catch {
-            message = error.localizedDescription
-            return
-        }
-
-        isBusy = true
-        message = nil
-
-        Task {
-            do {
-                try await Task.detached(priority: .userInitiated) {
-                    try manager.uninstall(service)
-                }.value
-
-                message = "Deleted \(service.name)."
-            } catch {
-                message = "Deleted \(service.name), but LaunchAgent removal failed: \(error.localizedDescription)"
-            }
-
-            refresh()
-            isBusy = false
-        }
+        let repository = repository
+        runAction("Deleted \(service.name).") { try repository.delete(service) }
     }
 
     func uninstallService(_ service: ServiceDefinition) {
-        let manager = manager
-        runAction("Removed \(service.name) LaunchAgent.") {
-            try manager.uninstall(service)
-        }
+        perform(.uninstall, service, "Removed \(service.name) LaunchAgent.")
+    }
+
+    private func perform(_ action: ServiceAction, _ service: ServiceDefinition, _ success: String) {
+        let repository = repository
+        runAction(success) { try repository.perform(action, id: service.id) }
     }
 
     func openLogs() {
@@ -224,26 +162,6 @@ final class ServiceStore: ObservableObject {
             }
 
             isBusy = false
-        }
-    }
-
-    private func persistServices(_ services: [ServiceDefinition]) throws {
-        try manager.ensureConfigExists()
-        let file = ServiceConfigFile(services: services)
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        let data = try encoder.encode(file)
-        try data.write(to: manager.configURL, options: .atomic)
-    }
-}
-
-enum ServiceStoreError: LocalizedError {
-    case serviceNotFound
-
-    var errorDescription: String? {
-        switch self {
-        case .serviceNotFound:
-            return "Service no longer exists."
         }
     }
 }
