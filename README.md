@@ -102,3 +102,7 @@ Scripts/uninstall-login-item.sh
 ```
 
 Logs are written to `~/.toolserv/logs`.
+
+## License
+
+Auto Service is available under the [MIT License](LICENSE).
