@@ -741,9 +741,10 @@ struct LaunchdServiceManager: Sendable {
     }
 
     private func isManagerProcess(_ command: String) -> Bool {
-        command.contains("/Auto Service.app/Contents/MacOS/AutoService") ||
-            command.contains("/debug/AutoService") ||
-            command.contains("/release/AutoService") ||
+        command.contains("/Auto Start.app/Contents/MacOS/AutoStart") ||
+            command.contains("/Auto Service.app/Contents/MacOS/AutoService") ||
+            command.contains("/debug/AutoStart") ||
+            command.contains("/release/AutoStart") ||
             command.contains("/ToolServ.app/Contents/MacOS/ToolServ") ||
             command.contains(".build/debug/ToolServ") ||
             command.contains(".build/release/ToolServ")

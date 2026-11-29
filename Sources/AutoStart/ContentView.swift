@@ -62,7 +62,7 @@ struct ContentView: View {
                 .frame(width: 36, height: 36)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Auto Service")
+                Text("Auto Start")
                     .font(.title3.weight(.semibold))
                 Text("\(store.activeCount) of \(store.services.count) services active")
                     .font(.caption)
@@ -160,7 +160,7 @@ struct ContentView: View {
                 Button("Quit") {
                     store.quit()
                 }
-                .hoverTip("Quit Auto Service")
+                .hoverTip("Quit Auto Start")
             }
             .buttonStyle(.borderless)
         }
@@ -276,19 +276,28 @@ struct ServiceRow: View {
     }
 
     @ViewBuilder private var controls: some View {
-        if let state, !state.isExternal {
-            if state.isActive {
-                actionButton("Stop", icon: "stop.fill") { store.stopService(service) }
-                    .disabled(isBusy)
-            } else {
-                actionButton("Start", icon: "play.fill") { store.startService(service) }
-                    .disabled(isBusy)
+        Toggle("Run \(service.name)", isOn: Binding(
+            get: { state?.isActive == true },
+            set: { shouldRun in
+                if shouldRun {
+                    store.startService(service)
+                } else {
+                    store.stopService(service)
+                }
             }
-        }
+        ))
+        .toggleStyle(.switch)
+        .controlSize(.small)
+        .labelsHidden()
+        .accessibilityLabel("Run \(service.name)")
+        .disabled(isBusy || state == nil || state?.isExternal == true)
+        .help("Start or stop \(service.name)")
+
         actionButton("Restart", icon: "arrow.clockwise") { store.restartService(service) }
             .disabled(isBusy || state == nil || state?.isExternal == true)
-        actionButton("Edit", icon: "pencil", action: onEdit)
         Menu {
+            Button(action: onEdit) { Label("Edit Service", systemImage: "pencil") }
+            Divider()
             if let state, !state.isActive && state.canStop {
                 Button("Stop Service") { store.stopService(service) }
                     .disabled(isBusy)

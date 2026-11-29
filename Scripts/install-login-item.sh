@@ -7,15 +7,15 @@ LEGACY_LABEL="com.toolsev.app"
 DOMAIN="gui/$(id -u)"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 LEGACY_PLIST="$HOME/Library/LaunchAgents/$LEGACY_LABEL.plist"
-APP_PATH="${1:-/Applications/Auto Service.app}"
+APP_PATH="${1:-/Applications/Auto Start.app}"
 
-if [[ ! -d "$APP_PATH" && -d "$ROOT/dist/Auto Service.app" ]]; then
-  APP_PATH="$ROOT/dist/Auto Service.app"
+if [[ ! -d "$APP_PATH" && -d "$ROOT/dist/Auto Start.app" ]]; then
+  APP_PATH="$ROOT/dist/Auto Start.app"
 fi
 
-if [[ ! -x "$APP_PATH/Contents/MacOS/AutoService" ]]; then
-  echo "Auto Service.app was not found at $APP_PATH"
-  echo "Build the DMG with Scripts/build-dmg.sh, install Auto Service.app, then run this script again."
+if [[ ! -x "$APP_PATH/Contents/MacOS/AutoStart" ]]; then
+  echo "Auto Start.app was not found at $APP_PATH"
+  echo "Build the DMG with Scripts/build-dmg.sh, install Auto Start.app, then run this script again."
   exit 1
 fi
 
@@ -57,4 +57,4 @@ rm -f "$LEGACY_PLIST"
 launchctl bootstrap "$DOMAIN" "$PLIST"
 launchctl kickstart -k "$DOMAIN/$LABEL"
 
-echo "Installed Auto Service login item for $APP_PATH"
+echo "Installed Auto Start login item for $APP_PATH"

@@ -3,16 +3,16 @@ import Combine
 import SwiftUI
 
 @main
-enum AutoServiceApp {
+enum AutoStartApp {
     @MainActor static func main() {
         var arguments = Array(CommandLine.arguments.dropFirst())
         let executable = URL(fileURLWithPath: CommandLine.arguments[0]).lastPathComponent
-        if executable == "autoservice" || executable == "toolserv" || arguments.first == "--cli" {
+        if ["autostart", "autoservice", "toolserv"].contains(executable) || arguments.first == "--cli" {
             if arguments.first == "--cli" { arguments.removeFirst() }
             do {
-                try AutoServiceCLI().run(arguments)
+                try AutoStartCLI().run(arguments)
             } catch {
-                FileHandle.standardError.write(Data("autoservice: \(error.localizedDescription)\n".utf8))
+                FileHandle.standardError.write(Data("autostart: \(error.localizedDescription)\n".utf8))
                 exit(EXIT_FAILURE)
             }
             return
@@ -47,8 +47,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         statusItem = item
         if let button = item.button {
-            button.toolTip = "Auto Service"
-            button.setAccessibilityLabel("Auto Service")
+            button.toolTip = "Auto Start"
+            button.setAccessibilityLabel("Auto Start")
             button.target = self
             button.action = #selector(toggleDashboard)
             iconSubscription = store.$runtimes

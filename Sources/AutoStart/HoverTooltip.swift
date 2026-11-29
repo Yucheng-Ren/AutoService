@@ -164,7 +164,7 @@ private struct HoverTooltipModifier: ViewModifier {
 }
 
 private enum HoverTooltipCoordinateSpace {
-    static let name = "AutoServiceHoverTooltipCoordinateSpace"
+    static let name = "AutoStartHoverTooltipCoordinateSpace"
 }
 
 private struct HoverTooltipFramePreferenceKey: PreferenceKey {
