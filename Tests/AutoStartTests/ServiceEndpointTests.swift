@@ -1,5 +1,5 @@
 import XCTest
-@testable import AutoService
+@testable import AutoStart
 
 final class ServiceEndpointTests: XCTestCase {
     func testNormalizesEndpointWithoutScheme() {

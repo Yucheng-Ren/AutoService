@@ -2,8 +2,8 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-APP_NAME="Auto Service"
-EXECUTABLE="AutoService"
+APP_NAME="Auto Start"
+EXECUTABLE="AutoStart"
 BUNDLE_ID="com.toolserv.app"
 VERSION="0.1.0"
 BUILD="1"
@@ -13,7 +13,7 @@ CONTENTS="$APP/Contents"
 MACOS="$CONTENTS/MacOS"
 RESOURCES="$CONTENTS/Resources"
 BIN="$ROOT/.build/release/$EXECUTABLE"
-ICON_SOURCE="$ROOT/AutoService.png"
+ICON_SOURCE="$ROOT/AutoStart.png"
 ICONSET="$DIST/$APP_NAME.iconset"
 ICON_FILE="$RESOURCES/$APP_NAME.icns"
 
@@ -26,6 +26,7 @@ mkdir -p "$MACOS" "$RESOURCES"
 cp "$BIN" "$MACOS/$EXECUTABLE"
 chmod 755 "$MACOS/$EXECUTABLE"
 mkdir -p "$CONTENTS/Helpers"
+ln -s "../MacOS/$EXECUTABLE" "$CONTENTS/Helpers/autostart"
 ln -s "../MacOS/$EXECUTABLE" "$CONTENTS/Helpers/autoservice"
 ln -s "../MacOS/$EXECUTABLE" "$CONTENTS/Helpers/toolserv"
 

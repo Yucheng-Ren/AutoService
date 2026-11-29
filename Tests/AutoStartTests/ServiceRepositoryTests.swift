@@ -1,5 +1,5 @@
 import XCTest
-@testable import AutoService
+@testable import AutoStart
 
 final class ServiceRepositoryTests: XCTestCase {
     private func temporaryRepository() -> ServiceRepository {

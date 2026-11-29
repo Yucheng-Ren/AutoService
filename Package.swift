@@ -3,20 +3,20 @@
 import PackageDescription
 
 let package = Package(
-    name: "AutoService",
+    name: "AutoStart",
     platforms: [
         .macOS(.v13)
     ],
     products: [
-        .executable(name: "AutoService", targets: ["AutoService"])
+        .executable(name: "AutoStart", targets: ["AutoStart"])
     ],
     targets: [
         .executableTarget(
-            name: "AutoService"
+            name: "AutoStart"
         ),
         .testTarget(
-            name: "AutoServiceTests",
-            dependencies: ["AutoService"]
+            name: "AutoStartTests",
+            dependencies: ["AutoStart"]
         )
     ]
 )
